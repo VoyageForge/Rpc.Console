@@ -11,7 +11,10 @@ namespace VoyageForge.Terminal
     /// </summary>
     public sealed class ConsoleCommandLine
     {
+        /// <summary>命令输入框；键盘事件、光标与历史回填都直接作用在它上面。</summary>
         private readonly TextField _input;
+
+        /// <summary>补全候选的父容器；显示时逐条添加 Label，隐藏时清空。</summary>
         private readonly VisualElement _suggestionsContainer;
 
         /// <summary>命令树执行器（解析 + 分发 + 输出）。</summary>
@@ -21,15 +24,29 @@ namespace VoyageForge.Terminal
         private readonly ConsoleCommand _root;
 
         // 补全建议状态
+        /// <summary>当前显示的候选 Label，与被选中的下标一一对应。</summary>
         private List<Label> _suggestionItems;
+
+        /// <summary>候选文本，与 <see cref="_suggestionItems"/> 平行保存，便于回填输入框。</summary>
         private List<string> _suggestionLabels;
+
+        /// <summary>当前高亮的候选下标；-1 表示没有候选。</summary>
         private int _selectedSuggestionIndex = -1;
+
+        /// <summary>上一次按 Tab 的时间，用于判定“双击 Tab 全选”。</summary>
         private float _lastTabPressTime = float.NegativeInfinity;
+
+        /// <summary>填入候选时需要保留的输入前缀（完整 token 之前的部分）。</summary>
         private string _suggestionFillPrefix = string.Empty;
 
         // 命令历史状态
+        /// <summary>本次会话执行过的命令，按提交顺序保存。</summary>
         private readonly List<string> _commandHistory = new List<string>();
+
+        /// <summary>历史浏览位置；-1 表示未浏览，等于 Count 时表示回到“正在编辑”的内容。</summary>
         private int _historyIndex = -1;
+
+        /// <summary>开始浏览历史前正在编辑的输入，下翻到头时恢复它。</summary>
         private string _pendingInput = string.Empty;
 
         private const float TabDoubleTapWindow = 0.3f; // 双击 Tab 的判定时间窗口（秒）

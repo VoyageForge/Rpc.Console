@@ -11,10 +11,14 @@ namespace VoyageForge.Terminal
         /// 获取当前正在编辑 token 的候选。
         /// tokens 最后一项永远是当前前缀；如果输入行末尾有空格，宿主必须追加空字符串 token。
         /// </summary>
+        /// <param name="root">命令树根节点；通常来自 <c>Console.RootCommand</c>。</param>
+        /// <param name="tokens">已拆分的输入 token，最后一项是正在编辑的前缀。</param>
+        /// <returns>去重并按 Ordinal 排序的候选集合；没有候选时返回空数组。</returns>
         public static IReadOnlyList<string> Get(ConsoleCommand root, IReadOnlyList<string> tokens)
         {
             if (root == null || tokens == null || tokens.Count == 0) return Array.Empty<string>();
 
+            // 当前下钻到的节点，以及下一个待处理 token 的下标。
             ConsoleCommand node = root;
             int index = string.Equals(tokens[0], root.Name, StringComparison.Ordinal) ? 1 : 0;
             int lastIndex = tokens.Count - 1;
@@ -38,6 +42,7 @@ namespace VoyageForge.Terminal
                 index++;
             }
 
+            // 行尾 token 是正在编辑的内容，用它过滤子命令和动态候选。
             string prefix = tokens[lastIndex] ?? string.Empty;
             List<string> candidates = new List<string>();
 

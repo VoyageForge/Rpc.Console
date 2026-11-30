@@ -12,8 +12,10 @@ namespace VoyageForge.Terminal
     public sealed class ConsoleCommandCatalogAggregator
     {
         /// <summary>收集所有无参构造的 ICommandSource 命令。</summary>
+        /// <returns>按程序集扫描顺序汇总的命令列表；同名命令只保留第一个。</returns>
         public IEnumerable<ConsoleCommand> Collect()
         {
+            // 候选列表按名称去重：不同程序集可能生成同名根命令，保留先扫描到的一份即可。
             List<ConsoleCommand> commands = new List<ConsoleCommand>();
             HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
 

@@ -24,11 +24,18 @@ namespace VoyageForge.Terminal
         private readonly List<LogRowModel> _viewItems = new List<LogRowModel>();                // ListView 数据源（已过滤 + 展开状态）
         private readonly Dictionary<ConsoleFilter, VisualElement> _filterButtons = new Dictionary<ConsoleFilter, VisualElement>();
         private readonly Dictionary<ConsoleFilter, Label> _filterCounts = new Dictionary<ConsoleFilter, Label>();
+
+        /// <summary>当前生效的过滤条件；只影响视图数据，不删除原始缓冲。</summary>
         private ConsoleFilter _activeFilter = ConsoleFilter.All;
 
         // 各级别日志计数，用于过滤标签上的数量角标
+        /// <summary>普通日志数量。</summary>
         private int _countLog;
+
+        /// <summary>警告数量。</summary>
         private int _countWarning;
+
+        /// <summary>错误与异常数量。</summary>
         private int _countError;
 
         // 命令执行期间产生的日志强制滚动到底部

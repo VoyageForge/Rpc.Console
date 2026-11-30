@@ -29,6 +29,10 @@ namespace VoyageForge.Terminal
         }
 
         /// <summary>执行一行命令。返回 true 表示处理器成功结束，false 表示解析失败、取消或处理异常。</summary>
+        /// <param name="root">命令树根节点，用于解析文本。</param>
+        /// <param name="line">用户输入的整行文本，支持双引号包裹含空格的参数。</param>
+        /// <param name="ct">取消令牌；解析前与 Handler 执行期间都会检查。</param>
+        /// <returns>处理器正常结束时为 true；拆词失败、解析失败、取消或异常时为 false。</returns>
         public async Task<bool> ExecuteAsync(ConsoleCommand root, string line,
             CancellationToken ct = default(CancellationToken))
         {
@@ -90,6 +94,8 @@ namespace VoyageForge.Terminal
         }
 
         /// <summary>默认结果格式：字符串原样输出，其他对象调用 ToString；复杂对象 JSON 格式化由宿主决定。</summary>
+        /// <param name="result">Handler 返回的对象；为 null 时调用方不会走到这里。</param>
+        /// <returns>显示给用户的文本。</returns>
         private static string FormatResult(object result)
         {
             string text = result as string;

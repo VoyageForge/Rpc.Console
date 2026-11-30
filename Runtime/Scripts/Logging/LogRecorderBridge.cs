@@ -8,6 +8,7 @@ namespace VoyageForge.Terminal.Logging
     /// </summary>
     public static class LogRecorderBridge
     {
+        /// <summary>进程内唯一的落盘记录器；由 log 命令开关，随应用退出关闭文件。</summary>
         private static readonly LogRecorder Recorder = new LogRecorder();
 
         /// <summary>是否正在记录。</summary>

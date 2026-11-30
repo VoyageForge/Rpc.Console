@@ -19,6 +19,7 @@ namespace VoyageForge.Terminal
     [DisallowMultipleComponent]
     public class Console : MonoSingleton<Console>, IConsoleRenderer
     {
+        /// <summary>控制台宿主自己的本地执行器；命令层与控制台共享，供面板类 Controller 使用。</summary>
         public VoyageForge.Rpc.Executor.LocalExecutor Controllers { get; } = Commands.ConsolePanelController.CreateExecutor();
         // ---------------------------------------------------------------
         // 可配置字段（Inspector 中可见）
@@ -43,16 +44,27 @@ namespace VoyageForge.Terminal
         // UI 元素引用
         // ---------------------------------------------------------------
 
+        /// <summary>面板的 UIDocument 组件；UXML 与样式都从它加载。</summary>
         private UIDocument _document;
+        /// <summary>占满屏幕的面板容器；隐藏时与服务端根节点一起设为 display:none。</summary>
         private VisualElement _panel;
+        /// <summary>控制台根节点（标题栏 + 日志 + 输入行）；拖拽时整体平移它。</summary>
         private VisualElement _consoleRoot;
+        /// <summary>标题栏；拖拽手势与关闭按钮都挂在它上面。</summary>
         private VisualElement _header;
+        /// <summary>日志 ListView；由 <see cref="ConsoleLogList"/> 负责填充与虚拟化。</summary>
         private ListView _list;
+        /// <summary>命令输入 TextField；按键与补全由 <see cref="ConsoleCommandLine"/> 处理。</summary>
         private TextField _commandInput;
+        /// <summary>输入行容器（输入框 + 发送按钮），用于整体启用/禁用。</summary>
         private VisualElement _commandBar;
+        /// <summary>加载覆盖层；命令扫描等耗时初始化期间显示。</summary>
         private VisualElement _loadingOverlay;
+        /// <summary>加载动画图标；每帧按 <see cref="_loadingAngle"/> 旋转。</summary>
         private VisualElement _loadingSpinner;
+        /// <summary>加载图标的当前旋转角度（度）。</summary>
         private float _loadingAngle;
+        /// <summary>补全候选容器；由 <see cref="ConsoleCommandLine"/> 写入候选 Label。</summary>
         private VisualElement _suggestionsContainer;
 
         // ---------------------------------------------------------------
@@ -80,16 +92,22 @@ namespace VoyageForge.Terminal
         // 拖拽状态
         // ---------------------------------------------------------------
 
+        /// <summary>是否正在拖拽标题栏。</summary>
         private bool _dragging;
+        /// <summary>按下时的指针位置，用于计算位移。</summary>
         private Vector2 _dragStartPointer;
+        /// <summary>按下时的 translate，拖拽时以它为基准。</summary>
         private Vector2 _dragStartTranslate;
+        /// <summary>当前累计的 translate，抬起后保留。</summary>
         private Vector2 _dragTranslate;
 
         // ---------------------------------------------------------------
         // 唤醒状态
         // ---------------------------------------------------------------
 
+        /// <summary>连续唤醒按键的次数，达到 <see cref="_wakeTapCount"/> 时切换显隐。</summary>
         private int _wakeTaps;
+        /// <summary>上一次唤醒按键的时间；超过窗口未再按则清零计数。</summary>
         private float _lastWakeTapTime = float.NegativeInfinity;
 
         /// <summary>控制台当前是否可见（静态，无实例时返回 false）。</summary>
@@ -296,6 +314,7 @@ namespace VoyageForge.Terminal
             VoyageForge.Terminal.Commands.ListenLogBridge.Shutdown();
         }
 
+        /// <summary>每帧驱动：检测唤醒按键、更新 loading 转圈；不参与日志与网络逻辑。</summary>
         private void Update()
         {
             HandleWakeInput();
@@ -623,6 +642,8 @@ namespace VoyageForge.Terminal
         // 拖拽
         // ---------------------------------------------------------------
 
+        /// <summary>标题栏按下：左键点在非按钮区域时开始拖拽，并捕获指针以便持续收到移动事件。</summary>
+        /// <param name="evt">UIToolkit 指针按下事件。</param>
         private void OnHeaderPointerDown(PointerDownEvent evt)
         {
             if (evt.button != 0 || _consoleRoot == null)
@@ -642,6 +663,9 @@ namespace VoyageForge.Terminal
             evt.StopPropagation();
         }
 
+        /// <summary>沿父链判断元素是否位于按钮内部，避免点击关闭/过滤按钮时误触发拖拽。</summary>
+        /// <param name="element">命中的元素。</param>
+        /// <returns>命中按钮或其子元素时返回 true。</returns>
         private static bool IsInsideButton(VisualElement element)
         {
             while (element != null)
@@ -657,6 +681,8 @@ namespace VoyageForge.Terminal
             return false;
         }
 
+        /// <summary>拖拽中：按指针位移更新面板 translate，实现标题栏拖动窗口。</summary>
+        /// <param name="evt">UIToolkit 指针移动事件。</param>
         private void OnHeaderPointerMove(PointerMoveEvent evt)
         {
             if (!_dragging || _consoleRoot == null || !_header.HasPointerCapture(evt.pointerId))
@@ -669,6 +695,8 @@ namespace VoyageForge.Terminal
             _consoleRoot.style.translate = new Translate(_dragTranslate.x, _dragTranslate.y);
         }
 
+        /// <summary>指针抬起：释放捕获并结束拖拽状态。</summary>
+        /// <param name="evt">UIToolkit 指针抬起事件。</param>
         private void OnHeaderPointerUp(PointerUpEvent evt)
         {
             if (_dragging && _header != null && _header.HasPointerCapture(evt.pointerId))

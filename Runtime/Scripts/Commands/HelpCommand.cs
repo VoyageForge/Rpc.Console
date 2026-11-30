@@ -7,6 +7,9 @@ namespace VoyageForge.Terminal.Commands
     [ConsoleCommand("help", "列出所有可用命令")]
     public sealed class HelpCommand
     {
+        /// <summary>执行 help：收集所有已生成的命令并按名称列出，供用户发现可用能力。</summary>
+        /// <param name="invocation">本次命令调用的上下文与参数。</param>
+        /// <returns>始终成功完成的任务。</returns>
         [RootCommand]
         public Task<object> Execute(CommandInvocation invocation)
         {

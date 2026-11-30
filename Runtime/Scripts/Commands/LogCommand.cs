@@ -13,6 +13,9 @@ namespace VoyageForge.Terminal.Commands
             return new[] { "on", "off" };
         }
 
+        /// <summary>执行 log on|off：开启或关闭落盘记录，并回显当前/上次文件路径。</summary>
+        /// <param name="mode">on 或 off。</param>
+        /// <param name="invocation">本次命令调用的上下文与参数。</param>
         [RootCommand]
         public Task<object> Execute(
             [CompletionSource("GetModes")] string mode, CommandInvocation invocation)

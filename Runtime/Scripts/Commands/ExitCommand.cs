@@ -6,6 +6,9 @@ namespace VoyageForge.Terminal.Commands
     [ConsoleCommand("exit", "退出（隐藏）控制台")]
     public sealed class ExitCommand
     {
+        /// <summary>执行 exit：隐藏控制台面板（不退出应用）。</summary>
+        /// <param name="invocation">本次命令调用的上下文与参数。</param>
+        /// <returns>始终成功完成的任务。</returns>
         [RootCommand]
         public Task<object> Execute(CommandInvocation invocation)
         {

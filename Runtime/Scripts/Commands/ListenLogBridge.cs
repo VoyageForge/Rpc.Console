@@ -10,13 +10,22 @@ namespace VoyageForge.Terminal.Commands
     /// </summary>
     public static class ListenLogBridge
     {
+        /// <summary>PlayerPrefs 键：日志监听是否开启（用于跨会话恢复）。</summary>
         private const string ListenLogsPrefKey = "VoyageForge.Terminal.ListenLogs";
+
+        /// <summary>PlayerPrefs 键：是否在控制台初始化时自动开启监听。</summary>
         private const string AutoStartListeningPrefKey = "VoyageForge.Terminal.AutoStartListening";
+
+        /// <summary>启动窗口最多缓存的日志条数，与控制台默认缓冲上限一致。</summary>
         private const int MaxPendingLogs = 300;
 
+        /// <summary>控制台尚未初始化时暂存的日志，初始化后一次性回放。</summary>
         private static readonly List<ConsoleLogEntry> PendingLogs = new List<ConsoleLogEntry>();
+
+        /// <summary>当前是否已订阅 Unity 日志并向控制台转发。</summary>
         private static bool _listening;
 
+        /// <summary>读取/写入自启动开关；true 表示下次控制台初始化时自动开始监听。</summary>
         private static bool AutoStartListening
         {
             get => PlayerPrefs.GetInt(AutoStartListeningPrefKey, 0) == 1;
@@ -108,6 +117,10 @@ namespace VoyageForge.Terminal.Commands
             PendingLogs.Clear();
         }
 
+        /// <summary>
+        /// 场景加载前尽早订阅：如果开启了自启动，就从启动窗口开始缓存日志，
+        /// 等控制台真正创建后再回放，避免丢失启动阶段的错误。
+        /// </summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void EarlyInit()
         {
@@ -118,6 +131,12 @@ namespace VoyageForge.Terminal.Commands
             }
         }
 
+        /// <summary>
+        /// 切换实时转发：按需订阅/取消 Unity 日志，并可选地持久化开关状态。
+        /// 往返调用是幂等的，重复设置同一状态不会重复订阅。
+        /// </summary>
+        /// <param name="listen">是否开始转发。</param>
+        /// <param name="persist">是否写入 PlayerPrefs。</param>
         private static void SetListening(bool listen, bool persist)
         {
             if (persist)
@@ -142,6 +161,7 @@ namespace VoyageForge.Terminal.Commands
             }
         }
 
+        /// <summary>控制台未初始化时缓存日志，超过上限丢弃最早的一条。</summary>
         private static void CacheLog(string condition, string stackTrace, LogType type)
         {
             PendingLogs.Add(new ConsoleLogEntry(condition, stackTrace, type, DateTime.Now.ToString("HH:mm:ss.fff")));
@@ -151,6 +171,7 @@ namespace VoyageForge.Terminal.Commands
             }
         }
 
+        /// <summary>控制台已初始化时把 Unity 日志直接写入控制台面板。</summary>
         private static void HandleUnityLog(string condition, string stackTrace, LogType type)
         {
             if (Console.HasInstance)

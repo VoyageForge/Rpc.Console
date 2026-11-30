@@ -84,6 +84,7 @@ namespace VoyageForge.Terminal
     /// <summary>宿主在 Build 阶段和每次执行阶段提供给命令对象的上下文。</summary>
     public sealed class CommandContext
     {
+        /// <summary>本次执行使用的本地 Controller 执行器；命令通过它取得控制台等本地控制器。</summary>
         public VoyageForge.Rpc.Executor.LocalExecutor Executor { get; internal set; }
         /// <summary>输出目标。可由 Unity UI Toolkit、UGUI、终端或日志窗口实现。</summary>
         public IConsoleRenderer Renderer { get; set; }
