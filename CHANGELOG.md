@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## 0.6.0
+
+- 将本地执行器依赖更新为 Rpc.Executor 0.6.0。
+
 ## 0.5.0
 
 - 同步依赖 Rpc.Executor 0.5.0，补充命令处理器共享本地 Controller 的说明。

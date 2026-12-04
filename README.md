@@ -2,7 +2,7 @@
 
 基于命令树的运行时控制台（UI Toolkit）：UI 负责展示，命令层由 `ConsoleCommand` 树 + `ConsoleExecutor` 执行，补全由 `CommandCompletion` 计算。
 
-0.5.0 依赖 Rpc.Executor 0.5.0。需要让多个命令共享业务 Controller 时，把配置好的 `LocalExecutor` 传给 `ConsoleExecutor` 的三参数构造函数。
+0.6.0 依赖 Rpc.Executor 0.6.0。需要让多个命令共享业务 Controller 时，把配置好的 `LocalExecutor` 传给 `ConsoleExecutor` 的三参数构造函数。
 
 ## 执行路径
 

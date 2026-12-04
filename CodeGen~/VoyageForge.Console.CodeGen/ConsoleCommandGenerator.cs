@@ -191,10 +191,7 @@ namespace VoyageForge.Terminal.CodeGen
                         source.AppendLine("            });");
                     }
 
-                    source.AppendLine("            root.Handler = invocation =>");
-                    source.AppendLine("            {");
-                    EmitCall(source, method, "root");
-                    source.AppendLine("            };");
+                    EmitHandler(source, method, "root");
                 }
                 else
                 {
@@ -235,10 +232,7 @@ namespace VoyageForge.Terminal.CodeGen
                         source.AppendLine("            });");
                     }
 
-                    source.Append("            ").Append(variable).AppendLine(".Handler = invocation =>");
-                    source.AppendLine("            {");
-                    EmitCall(source, method, variable);
-                    source.AppendLine("            };");
+                    EmitHandler(source, method, variable);
                 }
             }
 
@@ -246,7 +240,7 @@ namespace VoyageForge.Terminal.CodeGen
             source.AppendLine("        }");
         }
 
-        private static void EmitCall(StringBuilder source, MethodModel method, string nodeVariable)
+        private static void EmitHandler(StringBuilder source, MethodModel method, string nodeVariable)
         {
             List<string> arguments = new List<string>();
             int rawIndex = 0;
@@ -263,6 +257,11 @@ namespace VoyageForge.Terminal.CodeGen
                 rawIndex++;
             }
 
+            source.Append("            ").Append(nodeVariable).Append(".Handler = ");
+            if (method.ReturnKind == ReturnKind.Task) source.Append("async ");
+            source.AppendLine("invocation =>");
+            source.AppendLine("            {");
+
             string call = "instance." + method.Method.Name + "(" + string.Join(", ", arguments) + ")";
             switch (method.ReturnKind)
             {
@@ -270,7 +269,8 @@ namespace VoyageForge.Terminal.CodeGen
                     source.Append("                return ").Append(call).AppendLine(";");
                     break;
                 case ReturnKind.Task:
-                    source.Append("                return ").Append(call).AppendLine(";");
+                    source.Append("                await ").Append(call).AppendLine(".ConfigureAwait(false);");
+                    source.AppendLine("                return null;");
                     break;
                 case ReturnKind.Void:
                     source.Append("                ").Append(call).AppendLine(";");
@@ -280,6 +280,7 @@ namespace VoyageForge.Terminal.CodeGen
                     source.Append("                return Task.FromResult<object>(").Append(call).AppendLine(");");
                     break;
             }
+            source.AppendLine("            };");
         }
 
         private static bool IsInvocationParameter(IParameterSymbol parameter)
